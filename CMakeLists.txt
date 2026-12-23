@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.11...4.0)
 project(PyCoriander)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -58,8 +58,15 @@ else()
         enable_language(CUDA)
         # https://en.wikipedia.org/wiki/CUDA
         # https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#compute-capabilities
-        #set_property(TARGET pycoriander PROPERTY CUDA_ARCHITECTURES 61 75 86)
-        set_property(TARGET pycoriander PROPERTY CUDA_ARCHITECTURES 61 75)
+        if (${CUDAToolkit_VERSION} VERSION_GREATER_EQUAL "13.0")
+            # Turing consumer GPUs (RTX 20 series): 75
+            # Ampere consumer GPUs (RTX 30 series): 86
+            # Ada Lovelace consumer GPUs (RTX 40 series): 89
+            # Blackwell consumer GPUs (RTX 50 series): 120
+            set_property(TARGET pycoriander PROPERTY CUDA_ARCHITECTURES 75 86 89 120)
+        else()
+            set_property(TARGET pycoriander PROPERTY CUDA_ARCHITECTURES 75 86 89)
+        endif()
         set_target_properties(pycoriander PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
         add_compile_definitions(USE_CUDA)
     endif()
